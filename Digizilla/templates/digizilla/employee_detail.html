@@ -1,0 +1,249 @@
+{% extends 'digizilla/base.html' %}
+
+{% block title %}{{ employee.name }} - Employee Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-user"></i> {{ employee.name }}</h1>
+            <div>
+                <a href="{% url 'digizilla:employee_update' employee.pk %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'digizilla:employee_pdf' employee.pk %}" class="btn btn-danger">
+                    <i class="fas fa-file-pdf"></i> PDF Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Employee Information -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Employee Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ employee.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong></td>
+                                <td>
+                                    {% if employee.gender %}
+                                        <i class="fas fa-{% if employee.gender == 'male' %}mars{% elif employee.gender == 'female' %}venus{% else %}genderless{% endif %} {{ employee.gender }}"></i>
+                                        {{ employee.get_gender_display }}
+                                    {% else %}
+                                        <span class="text-muted">Not specified</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Country:</strong></td>
+                                <td>
+                                    {% if employee.country %}
+                                        <i class="fas fa-globe"></i> {{ employee.country.name }}
+                                    {% else %}
+                                        <span class="text-muted">Not specified</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Joining Date:</strong></td>
+                                <td>
+                                    {% if employee.joining_date %}
+                                        <i class="fas fa-calendar"></i> {{ employee.joining_date }}
+                                    {% else %}
+                                        <span class="text-muted">Not specified</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Company:</strong></td>
+                                <td><i class="fas fa-building"></i> {{ employee.company.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Created:</strong></td>
+                                <td><i class="fas fa-clock"></i> {{ employee.created_at }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Tags -->
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <strong>Tags:</strong><br>
+                        {% for tag in employee.tags.all %}
+                            <span class="tag" style="background-color: {{ tag.color }};">{{ tag.name }}</span>
+                        {% empty %}
+                            <span class="text-muted">No tags assigned</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Associated Customers -->
+        {% if employee.customers.exists %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-handshake"></i> Associated Customers</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Country</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in employee.customers.all %}
+                                <tr>
+                                    <td>{{ customer.name }}</td>
+                                    <td>{{ customer.email|default:"-" }}</td>
+                                    <td>{{ customer.phone|default:"-" }}</td>
+                                    <td>{{ customer.country.name|default:"-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Tabs for Notes and Comments -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <ul class="nav nav-tabs card-header-tabs" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="notes-tab" data-bs-toggle="tab" data-bs-target="#notes" type="button" role="tab">
+                            <i class="fas fa-sticky-note"></i> Notes
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab">
+                            <i class="fas fa-comments"></i> Comments
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="notes" role="tabpanel">
+                        {% if employee.notes %}
+                            <div class="border p-3 bg-light">
+                                {{ employee.notes|safe }}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No notes available.</p>
+                        {% endif %}
+                    </div>
+                    <div class="tab-pane fade" id="comments" role="tabpanel">
+                        {% if employee.comments %}
+                            <div class="border p-3 bg-light">
+                                {{ employee.comments|linebreaks }}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No comments available.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'digizilla:employee_update' employee.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Employee
+                    </a>
+                    <a href="{% url 'digizilla:employee_pdf' employee.pk %}" class="btn btn-danger">
+                        <i class="fas fa-file-pdf"></i> Generate PDF Report
+                    </a>
+                    <a href="{% url 'digizilla:employee_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-list"></i> Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Change Log -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Change History</h5>
+            </div>
+            <div class="card-body">
+                {% if change_logs %}
+                    {% for log in change_logs %}
+                        <div class="change-log mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong class="text-primary">{{ log.get_action_display }}</strong>
+                                <small class="text-muted">{{ log.timestamp|timesince }} ago</small>
+                            </div>
+                            <div class="mt-1">
+                                <small>{{ log.changes }}</small>
+                            </div>
+                            <div class="mt-1">
+                                <small class="text-muted">By: {{ log.user.username|default:"System" }}</small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    
+                    {% if employee.change_logs.count > 10 %}
+                        <div class="text-center">
+                            <button class="btn btn-sm btn-outline-primary" onclick="loadMoreLogs()">
+                                <i class="fas fa-plus"></i> Load More
+                            </button>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted">No changes recorded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function loadMoreLogs() {
+    // AJAX call to load more change logs
+    $.ajax({
+        url: '{% url "digizilla:employee_logs" employee.pk %}',
+        method: 'GET',
+        success: function(data) {
+            // Update the change log section with more logs
+            console.log('More logs loaded:', data);
+        },
+        error: function() {
+            alert('Error loading more logs.');
+        }
+    });
+}
+</script>
+{% endblock %}

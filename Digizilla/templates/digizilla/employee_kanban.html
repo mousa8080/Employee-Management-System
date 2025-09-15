@@ -1,0 +1,100 @@
+{% extends 'digizilla/base.html' %}
+
+{% block title %}Employee Kanban - Digizilla{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-th-large"></i> Employee Kanban View</h1>
+            <a href="{% url 'digizilla:employee_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add Employee
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if employees %}
+    <div class="row">
+        {% for employee in employees %}
+            <div class="col-md-4 col-lg-3 mb-4">
+                <div class="card kanban-card h-100">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h6 class="mb-0">
+                                <i class="fas fa-user"></i> {{ employee.name }}
+                            </h6>
+                            {% if employee.gender %}
+                                <i class="fas fa-{% if employee.gender == 'male' %}mars{% elif employee.gender == 'female' %}venus{% else %}genderless{% endif %}"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="mb-2">
+                            {% if employee.country %}
+                                <small class="text-muted">
+                                    <i class="fas fa-globe"></i> {{ employee.country.name }}
+                                </small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-2">
+                            {% if employee.joining_date %}
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> {{ employee.joining_date }}
+                                </small>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-building"></i> {{ employee.company.name }}
+                            </small>
+                        </div>
+                        
+                        <!-- Tags -->
+                        <div class="mb-3">
+                            {% for tag in employee.tags.all %}
+                                <span class="tag" style="background-color: {{ tag.color }};">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Customer count -->
+                        {% if employee.customers.count %}
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-handshake"></i> {{ employee.customers.count }} customer{{ employee.customers.count|pluralize }}
+                                </small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <a href="{% url 'digizilla:employee_detail' employee.pk %}" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'digizilla:employee_update' employee.pk %}" class="btn btn-sm btn-outline-warning">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <a href="{% url 'digizilla:employee_pdf' employee.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-th-large fa-3x text-muted mb-3"></i>
+        <h4 class="text-muted">No employees found</h4>
+        <p class="text-muted">Start by adding your first employee to see them in kanban view.</p>
+        <a href="{% url 'digizilla:employee_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Employee
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

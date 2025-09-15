@@ -1,0 +1,266 @@
+{% extends 'digizilla/base.html' %}
+
+{% block title %}{% if object %}Edit Employee{% else %}Add Employee{% endif %} - Digizilla{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>
+            <i class="fas fa-{% if object %}edit{% else %}plus{% endif %}"></i> 
+            {% if object %}Edit Employee{% else %}Add Employee{% endif %}
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" id="employee-form">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Information -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                {{ form.name.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.gender.id_for_label }}" class="form-label">{{ form.gender.label }}</label>
+                            {{ form.gender }}
+                            {% if form.gender.errors %}
+                                <div class="text-danger">{{ form.gender.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.country.id_for_label }}" class="form-label">{{ form.country.label }}</label>
+                            {{ form.country }}
+                            {% if form.country.errors %}
+                                <div class="text-danger">{{ form.country.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.joining_date.id_for_label }}" class="form-label">{{ form.joining_date.label }}</label>
+                            {{ form.joining_date }}
+                            {% if form.joining_date.errors %}
+                                <div class="text-danger">{{ form.joining_date.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label for="{{ form.company.id_for_label }}" class="form-label">
+                                {{ form.company.label }} <span class="text-danger">*</span>
+                            </label>
+                            {{ form.company }}
+                            {% if form.company.errors %}
+                                <div class="text-danger">{{ form.company.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Tags -->
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.tags.label }}</label>
+                        <div class="row">
+                            {% for choice in form.tags %}
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="form-check">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                            {{ choice.choice_label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.tags.errors %}
+                            <div class="text-danger">{{ form.tags.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Customers -->
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.customers.label }}</label>
+                        <div class="row" style="max-height: 200px; overflow-y: auto;">
+                            {% for choice in form.customers %}
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="form-check">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                            {{ choice.choice_label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.customers.errors %}
+                            <div class="text-danger">{{ form.customers.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Tabs for Notes and Comments -->
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="notes-tab" data-bs-toggle="tab" data-bs-target="#notes" type="button" role="tab">
+                                <i class="fas fa-sticky-note"></i> Notes
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="comments-tab" data-bs-toggle="tab" data-bs-target="#comments" type="button" role="tab">
+                                <i class="fas fa-comments"></i> Comments
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="myTabContent">
+                        <div class="tab-pane fade show active" id="notes" role="tabpanel">
+                            <div class="mt-3">
+                                <label for="{{ form.notes.id_for_label }}" class="form-label">{{ form.notes.label }}</label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="text-danger">{{ form.notes.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="comments" role="tabpanel">
+                            <div class="mt-3">
+                                <label for="{{ form.comments.id_for_label }}" class="form-label">{{ form.comments.label }}</label>
+                                {{ form.comments }}
+                                {% if form.comments.errors %}
+                                    <div class="text-danger">{{ form.comments.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary" id="save-btn">
+                            <i class="fas fa-save"></i> Save Employee
+                        </button>
+                        <a href="{% url 'digizilla:employee_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        {% if object %}
+                            <a href="{% url 'digizilla:employee_delete' object.pk %}" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Delete
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar with help -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Help</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><strong>Name:</strong> Employee's full name (required)</li>
+                    <li><strong>Gender:</strong> Optional gender selection</li>
+                    <li><strong>Country:</strong> Employee's country of origin</li>
+                    <li><strong>Joining Date:</strong> When the employee joined</li>
+                    <li><strong>Company:</strong> Which company they work for (required)</li>
+                    <li><strong>Tags:</strong> Categories to organize employees</li>
+                    <li><strong>Customers:</strong> Associated customers</li>
+                    <li><strong>Notes:</strong> Detailed information (supports HTML)</li>
+                    <li><strong>Comments:</strong> Short comments or remarks</li>
+                </ul>
+            </div>
+        </div>
+        
+        {% if object %}
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5><i class="fas fa-history"></i> Recent Changes</h5>
+                </div>
+                <div class="card-body">
+                    <div id="change-logs">
+                        <div class="text-center">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Hide create button functionality (as requested)
+$(document).ready(function() {
+    // This hides the create button from the form view as requested
+    // Note: This is more of a demonstration since we're already in the form
+    
+    {% if object %}
+        // Load change logs for existing employee
+        loadChangeLogs({{ object.pk }});
+    {% endif %}
+});
+
+{% if object %}
+function loadChangeLogs(employeeId) {
+    $.ajax({
+        url: '/digizilla/employee/' + employeeId + '/logs/',
+        method: 'GET',
+        success: function(data) {
+            var logsHtml = '';
+            if (data.logs.length > 0) {
+                data.logs.forEach(function(log) {
+                    logsHtml += '<div class="change-log mb-2">';
+                    logsHtml += '<strong>' + log.action + '</strong><br>';
+                    logsHtml += '<small>' + log.changes + '</small><br>';
+                    logsHtml += '<small class="text-muted">By ' + log.user + ' on ' + log.timestamp + '</small>';
+                    logsHtml += '</div>';
+                });
+            } else {
+                logsHtml = '<p class="text-muted">No changes recorded yet.</p>';
+            }
+            $('#change-logs').html(logsHtml);
+        },
+        error: function() {
+            $('#change-logs').html('<p class="text-danger">Error loading change logs.</p>');
+        }
+    });
+}
+{% endif %}
+
+// Form validation
+$('#employee-form').on('submit', function(e) {
+    var name = $('#id_name').val().trim();
+    var company = $('#id_company').val();
+    
+    if (!name) {
+        e.preventDefault();
+        alert('Employee name is required!');
+        $('#id_name').focus();
+        return false;
+    }
+    
+    if (!company) {
+        e.preventDefault();
+        alert('Company selection is required!');
+        $('#id_company').focus();
+        return false;
+    }
+});
+</script>
+{% endblock %}

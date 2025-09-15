@@ -1,0 +1,174 @@
+{% extends 'digizilla/base.html' %}
+
+{% block title %}Dashboard - Digizilla{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_employees }}</h4>
+                        <p class="mb-0">Total Employees</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_companies }}</h4>
+                        <p class="mb-0">Companies</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_customers }}</h4>
+                        <p class="mb-0">Customers</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-handshake fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ recent_changes|length }}</h4>
+                        <p class="mb-0">Recent Changes</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-history fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Recent Employees -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user-plus"></i> Recent Employees</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_employees %}
+                    <div class="list-group list-group-flush">
+                        {% for employee in recent_employees %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ employee.name }}</strong><br>
+                                    <small class="text-muted">{{ employee.company.name }}</small>
+                                </div>
+                                <div>
+                                    <a href="{% url 'digizilla:employee_detail' employee.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No employees found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Changes -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-history"></i> Recent Changes</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_changes %}
+                    <div class="list-group list-group-flush">
+                        {% for change in recent_changes %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ change.employee.name }}</h6>
+                                    <small>{{ change.timestamp|timesince }} ago</small>
+                                </div>
+                                <p class="mb-1">{{ change.get_action_display }}: {{ change.changes|truncatechars:50 }}</p>
+                                <small class="text-muted">By: {{ change.user.username|default:"System" }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No recent changes.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="{% url 'digizilla:employee_create' %}" class="btn btn-primary btn-lg w-100 mb-2">
+                            <i class="fas fa-plus"></i><br>Add Employee
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'digizilla:employee_list' %}" class="btn btn-info btn-lg w-100 mb-2">
+                            <i class="fas fa-list"></i><br>View All
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'digizilla:employee_kanban' %}" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="fas fa-th-large"></i><br>Kanban View
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'admin:index' %}" class="btn btn-secondary btn-lg w-100 mb-2">
+                            <i class="fas fa-cog"></i><br>Admin Panel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
